@@ -34,6 +34,17 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    // Anagrafica dei produttori: «local» legge i fornitori condivisi (oggi), «unicooam» li chiede all'API di unicooam (traguardo).
+    'producers' => [
+        'driver' => env('PRODUCERS_DRIVER', 'local'),
+    ],
+
+    'unicooam' => [
+        'url' => env('UNICOOAM_URL'),
+        'key' => env('UNICOOAM_API_KEY'),
+        'timeout' => (int) env('UNICOOAM_TIMEOUT', 5),
+    ],
+
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),

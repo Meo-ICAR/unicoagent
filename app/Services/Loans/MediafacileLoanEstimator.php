@@ -35,7 +35,7 @@ class MediafacileLoanEstimator implements LoanEstimator
         $allOffers = [];
         foreach ($this->scenarios->build($loan) as $name => $params) {
             $raw = $this->client->request($company->url_preventivatore, $company->preventivatore_passkey, $params);
-            $offers = MediafacileClient::offers($raw);
+            $offers = MediafacileClient::offers($raw, $params);
             $valid = collect($offers)->where('valid', true);
 
             QuoteSimulation::create([

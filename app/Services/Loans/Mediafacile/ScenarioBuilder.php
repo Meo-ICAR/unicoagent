@@ -3,7 +3,6 @@
 namespace App\Services\Loans\Mediafacile;
 
 use App\Models\Company;
-use App\Models\Fornitore;
 use App\Models\LoanRequest;
 use App\Models\QuoteBandBound;
 use App\Models\QuoteContractType;
@@ -11,6 +10,7 @@ use App\Models\QuoteDuration;
 use App\Models\QuoteEmploymentMap;
 use App\Models\QuoteEmploymentType;
 use App\Services\Loans\QuoteUnavailable;
+use App\Services\Producers\ProducerDirectory;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
@@ -52,7 +52,7 @@ class ScenarioBuilder
     private function ids(LoanRequest $loan): array
     {
         $company = Company::forWhatsApp($loan->agent_wa_number);
-        $agent = filled($loan->agent_wa_number) ? Fornitore::findByWhatsApp($loan->agent_wa_number) : null;
+        $agent = app(ProducerDirectory::class)->find($loan->agent_wa_number);
 
         return array_filter([
             'ID_listino' => (string) $company?->quote_id_listino,

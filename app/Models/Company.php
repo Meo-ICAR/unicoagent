@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\CompanyScope;
+use App\Services\Producers\ProducerDirectory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -103,11 +104,21 @@ class Company extends Model
 
     /**
      * L'azienda di chi scrive su WhatsApp. Il telefono si cerca tra i fornitori: se è di Races
-     * (o di un'altra società del core collegata qui) vale quell'azienda. Se il numero non c'è, è un agente di Mediatore DEMO.
+     * (o di un'altra società) vale l'azienda con la stessa partita IVA, oppure (anagrafica condivisa) quella collegata a `core_company_id`. Se il numero non c'è, è un agente di Mediatore DEMO.
      */
     public static function forWhatsApp(?string $waNumber): ?self
     {
-        $agent = filled($waNumber) ? Fornitore::findByWhatsApp($waNumber) : null;
+        $agent = app(ProducerDirectory::class)->find($waNumber);
+
+        // La società del produttore si aggancia con la partita IVA (quella di unicooam, o dell'anagrafica condivisa).
+        if ($agent !== null && filled($agent->company_vat)) {
+            $company = static::query()->whereNotNull('vat_number')->get()
+                ->first(fn (self $candidate): bool => preg_replace('/\D+/', '', (string) $candidate->vat_number) === $agent->company_vat);
+
+            if ($company !== null) {
+                return $company;
+            }
+        }
 
         if ($agent !== null && filled($agent->company_id)) {
             $company = static::query()->where('core_company_id', $agent->company_id)->first()

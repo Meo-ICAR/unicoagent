@@ -5,8 +5,8 @@ namespace App\Services\Crm;
 use App\Mail\LoanSubmissionMail;
 use App\Mail\PerfezionamentoMail;
 use App\Models\Company;
-use App\Models\Fornitore;
 use App\Models\LoanRequest;
+use App\Services\Producers\ProducerDirectory;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -45,7 +45,7 @@ class LoanEmailSender
     /** Conferma al produttore il perfezionamento, con l'istruttoria in copia. Un errore qui non annulla la pratica. */
     public function notifyProducer(LoanRequest $loan): bool
     {
-        $producer = Fornitore::findByWhatsApp($loan->agent_wa_number);
+        $producer = app(ProducerDirectory::class)->find($loan->agent_wa_number);
         if (! filled($producer?->email)) {
             Log::warning('Conferma perfezionamento: il produttore non ha un\'email', ['loan' => $loan->code]);
 

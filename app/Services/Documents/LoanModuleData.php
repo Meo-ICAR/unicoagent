@@ -2,8 +2,8 @@
 
 namespace App\Services\Documents;
 
-use App\Models\Fornitore;
 use App\Models\LoanRequest;
+use App\Services\Producers\ProducerDirectory;
 use Unico\Core\Pdf\ResolvedModuleData;
 
 /** Traduce i dati raccolti dal bot nelle chiavi con cui i moduli PDF del core si compilano. */
@@ -13,7 +13,7 @@ class LoanModuleData
     {
         $p = $loan->personal ?? [];
         $isPerson = ($p['tipo_cliente'] ?? 'privato') !== 'azienda';
-        $agent = $loan->agent_wa_number ? Fornitore::findByWhatsApp($loan->agent_wa_number) : null;
+        $agent = app(ProducerDirectory::class)->find($loan->agent_wa_number);
 
         $values = [
             'client.name' => $p['cognome'] ?? null,
@@ -42,7 +42,7 @@ class LoanModuleData
             'pagamento.iban' => $p['iban'] ?? null,
             'pagamento.intestatario' => ($p['intestatario_iban'] ?? null) ?: trim(($p['cognome'] ?? '').' '.($p['nome'] ?? '')),
             'client.destinazione_uso' => $p['destinazione_uso'] ?? null,
-            'agent.name' => $agent?->display_name,
+            'agent.name' => $agent?->displayName(),
         ];
 
         // Un valore assente è null: mai una stringa vuota (false resta un valore valido).

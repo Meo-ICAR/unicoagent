@@ -32,11 +32,16 @@ class MediafacileClient
         }
     }
 
-    /** @return list<array{valid: bool, erogato: float, bank: ?string, commission: ?float}> */
-    public static function offers(string $raw): array
+    /**
+     * Con i parametri inviati si ricava il montante (rata × durata), il tetto dell'erogato.
+     *
+     * @param  array<string,string>  $params
+     * @return list<array{valid: bool, erogato: float, bank: ?string, commission: ?float}>
+     */
+    public static function offers(string $raw, array $params = []): array
     {
         try {
-            return MediafacileSimulationService::offers($raw);
+            return MediafacileSimulationService::offers($raw, $params);
         } catch (SimulationUnavailable $e) {
             throw new QuoteUnavailable($e->getMessage(), 0, $e);
         }

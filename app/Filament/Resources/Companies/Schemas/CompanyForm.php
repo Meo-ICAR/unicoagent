@@ -25,6 +25,8 @@ class CompanyForm
     {
         return $schema->components([
             TextInput::make('name')->label('Ragione sociale')->required()->maxLength(255),
+            TextInput::make('vat_number')->label('Partita IVA')->maxLength(20)
+                ->helperText('Aggancia l\'azienda al produttore: unicooam risponde con la partita IVA della sua società e qui si confronta (solo le cifre contano).'),
             TextInput::make('whatsapp_number')->label('Cellulare WhatsApp')->tel()->maxLength(30)
                 ->helperText('Il numero WhatsApp Business dell\'azienda.')
                 ->suffixAction(

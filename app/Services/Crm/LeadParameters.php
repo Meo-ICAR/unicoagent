@@ -2,10 +2,10 @@
 
 namespace App\Services\Crm;
 
-use App\Models\Fornitore;
 use App\Models\LoanRequest;
 use App\Models\QuoteBandBound;
 use App\Models\QuoteEmploymentMap;
+use App\Services\Producers\ProducerDirectory;
 use Carbon\Carbon;
 use Unico\Core\Support\ResidenceResolver;
 
@@ -35,7 +35,7 @@ final class LeadParameters
             'fonte' => (string) config('finanziamento.lead.fonte', 'unicoagent'),
             'annotazioni' => self::notes($loan, $answers, $band),
             'codice_fiscale' => $personal['codice_fiscale'] ?? null,
-            'codice_fiscale_agente' => Fornitore::findByWhatsApp((string) $loan->agent_wa_number)?->cf,
+            'codice_fiscale_agente' => app(ProducerDirectory::class)->find($loan->agent_wa_number)?->cf,
         ], fn ($value) => $value !== null && $value !== '');
     }
 
@@ -73,7 +73,7 @@ final class LeadParameters
 
     private static function notes(LoanRequest $loan, array $answers, ?QuoteBandBound $band): string
     {
-        $producer = Fornitore::findByWhatsApp((string) $loan->agent_wa_number)?->sigla;
+        $producer = app(ProducerDirectory::class)->find($loan->agent_wa_number)?->sigla;
 
         return implode(' · ', array_filter([
             "Pratica {$loan->code}",

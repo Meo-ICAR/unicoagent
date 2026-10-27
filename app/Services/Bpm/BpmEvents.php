@@ -3,8 +3,8 @@
 namespace App\Services\Bpm;
 
 use App\Jobs\SendBpmEvent;
-use App\Models\Fornitore;
 use App\Models\LoanRequest;
+use App\Services\Producers\ProducerDirectory;
 
 /**
  * Eventi che unicoagent comunica a UnicoBPM (`POST /api/events`): al perfezionamento di una pratica parte `pratica.perfezionata`,
@@ -21,7 +21,7 @@ class BpmEvents
     /** @return array<string,mixed> */
     public static function perfected(LoanRequest $loan): array
     {
-        $agent = Fornitore::findByWhatsApp((string) $loan->agent_wa_number);
+        $agent = app(ProducerDirectory::class)->find($loan->agent_wa_number);
 
         return [
             'event_id' => "pratica.perfezionata:{$loan->code}",

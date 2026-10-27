@@ -18,6 +18,9 @@ use App\Services\Documents\SharePointUploader;
 use App\Services\Flows\FlowRepository;
 use App\Services\Loans\CompanyLoanEstimator;
 use App\Services\Loans\LoanEstimator;
+use App\Services\Producers\LocalProducerDirectory;
+use App\Services\Producers\ProducerDirectory;
+use App\Services\Producers\UnicooamProducerDirectory;
 use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
@@ -54,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Archiviazione dei documenti su SharePoint: per ora una simulazione che scrive nel log.
         $this->app->bind(SharePointUploader::class, LoggingSharePointUploader::class);
+
+        // Chi è un produttore: l'anagrafica condivisa finché serve, poi l'API di unicooam (PRODUCERS_DRIVER=unicooam).
+        $this->app->bind(ProducerDirectory::class, fn () => config('services.producers.driver') === 'unicooam' ? new UnicooamProducerDirectory : new LocalProducerDirectory);
 
         // Calcolo degli importi ottenibili: servizio Mediafacile per le aziende che lo hanno configurato (Races) o con QUOTE_DRIVER=mediafacile, altrimenti simulazione di base.
         $this->app->bind(LoanEstimator::class, CompanyLoanEstimator::class);

@@ -2,9 +2,9 @@
 
 namespace App\Services\Crm;
 
-use App\Models\Fornitore;
 use App\Models\LoanRequest;
 use App\Models\QuoteBandBound;
+use App\Services\Producers\ProducerDirectory;
 use Carbon\Carbon;
 use Unico\Core\Support\ResidenceResolver;
 
@@ -20,7 +20,7 @@ final class SubmissionPayload
         $answers = $loan->answers ?? [];
         $band = QuoteBandBound::where('dimension', 'importo')->where('code', $answers['importo'] ?? '')->first();
         $residence = ResidenceResolver::resolve((string) ($personal['residenza'] ?? ''));
-        $agent = Fornitore::findByWhatsApp((string) $loan->agent_wa_number);
+        $agent = app(ProducerDirectory::class)->find($loan->agent_wa_number);
 
         return [
             'riferimento' => $loan->code,

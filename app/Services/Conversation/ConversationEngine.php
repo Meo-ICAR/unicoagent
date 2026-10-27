@@ -8,7 +8,6 @@ use App\Jobs\FetchCadastreData;
 use App\Jobs\SendDocumentsToCrm;
 use App\Models\Company;
 use App\Models\Conversation;
-use App\Models\Fornitore;
 use App\Models\LoanRequest;
 use App\Models\PraticaDocument;
 use App\Models\PraticaField;
@@ -29,6 +28,7 @@ use App\Services\Flows\FlowValidator;
 use App\Services\Loans\EnergyQuoteEstimator;
 use App\Services\Loans\LoanEstimator;
 use App\Services\Loans\QuoteUnavailable;
+use App\Services\Producers\ProducerDirectory;
 use App\Services\Whatsapp\WhatsAppClient;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -234,7 +234,8 @@ class ConversationEngine
         }
 
         // Un produttore riconosciuto dal numero è salutato per nome.
-        $name = $waNumber !== null ? trim((string) (Fornitore::findByWhatsApp($waNumber)?->nome ?: Fornitore::findByWhatsApp($waNumber)?->display_name)) : '';
+        $producer = app(ProducerDirectory::class)->find($waNumber);
+        $name = trim((string) ($producer?->nome ?: $producer?->displayName()));
         $body = $name !== '' ? str_replace('{nome}', $name, $config['body_named']) : $config['body'];
 
         return Reply::choice($body, $options);
@@ -860,7 +861,7 @@ class ConversationEngine
         $parent = $this->modifiedLoan($conv);
         $answers = $this->cleanAnswers($data);
         // La sigla del produttore apre il codice; chi non è in anagrafica diventa subito segnalatore occasionale.
-        $sigla = (Fornitore::findByWhatsApp($conv->wa_number) ?? Fornitore::registerOccasional($conv->wa_number))->ensureSigla();
+        $sigla = app(ProducerDirectory::class)->sigla($conv->wa_number);
         $loan = LoanRequest::create([
             'parent_id' => $parent?->id,
             'code' => LoanRequestCode::next($this->flows->isTest(), $sigla),
@@ -1066,7 +1067,7 @@ class ConversationEngine
     {
         $company = Company::forWhatsApp($waNumber);
 
-        if (Fornitore::isProducer($waNumber)) {
+        if (app(ProducerDirectory::class)->isProducer($waNumber)) {
             if ($company?->type === 'ENERGY') {
                 return $this->energyText($loan, $company);
             }
@@ -1088,7 +1089,7 @@ class ConversationEngine
                 .$this->quoteDetails($range['details'] ?? null);
         }
 
-        Fornitore::registerOccasional($waNumber);
+        app(ProducerDirectory::class)->registerOccasional($waNumber);
         $contacts = array_filter([
             $company?->customer_care_phone ? "📞 {$company->customer_care_phone}" : null,
             $company?->customer_care_email ? "✉️ {$company->customer_care_email}" : null,
