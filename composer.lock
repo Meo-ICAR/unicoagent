@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d7594fcf92492e1ff06443d03473607",
+    "content-hash": "bcb0a978fbc4d2f40e7c504734cad7d5",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -4424,7 +4424,7 @@
             "dist": {
                 "type": "path",
                 "url": "../unico-core",
-                "reference": "eeaf4177fb4d1583d3b5be42d60211aa0de2cf72"
+                "reference": "e3c972928fa7c7a07414f4b0b1f1a3e2430f09f9"
             },
             "require": {
                 "filament/filament": "^5.10",
