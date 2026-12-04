@@ -28,6 +28,9 @@ For a utility bill (bolletta) set "kind_detected" to bolletta, "pod" and "pdr" t
 "committed_power" to the committed power in kW (number only) and "previous_supplier" to the supplier name. For a company registry extract (visura)
 set "kind_detected" to visura, "company_name", "vat_number" (11 digits), "ateco", "registered_office" and "legal_representative". For a bank statement
 or a screenshot showing an IBAN set "kind_detected" to estratto_conto, "iban" and "account_holder". Use null for what is not printed.
+For a payslip (busta paga) or pension slip set "kind_detected" to reddito and fill what is printed: "employer" (employer name), "employer_vat" (employer VAT number or tax code, digits only),
+"hire_date", "net_amount" (monthly net pay, number only), "taxable_net" (net taxable amount, "netto imponibile", number only), "tfr" (accrued severance pay, number only), "inps_code" (employer INPS registration number), "job_category" (job level or qualification),
+and only if a deduction for a salary assignment or delegation (cessione/delegazione del quinto) is printed: "existing_loan_installment" (monthly amount, number only), "existing_loan_end_date" and "existing_loan_number".
 TXT;
 
     private const LABELS = [
@@ -125,6 +128,15 @@ TXT;
             'employer' => $text,
             'period' => $text,
             'net_amount' => $text,
+            'employer_vat' => $text,
+            'taxable_net' => $text,
+            'hire_date' => $text,
+            'tfr' => $text,
+            'inps_code' => $text,
+            'job_category' => $text,
+            'existing_loan_installment' => $text,
+            'existing_loan_end_date' => $text,
+            'existing_loan_number' => $text,
             'notes' => $text,
             'matches_template' => ['type' => ['boolean', 'null']],
             'signed' => ['type' => ['boolean', 'null']],

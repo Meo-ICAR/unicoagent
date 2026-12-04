@@ -123,6 +123,19 @@ class CompanyForm
                         TextInput::make('crm_config.ok_value')->label('Esito nella risposta: valore atteso')->placeholder('OK'),
                     ])->columns(2)->columnSpanFull()
                         ->visible(fn (Get $get) => $get('crm_driver') === 'generic'),
+                    Group::make([
+                        TextInput::make('crm_config.url')->label('Indirizzo del modulo Web-to-Lead')->url()->maxLength(255)->required()
+                            ->default('https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&orgId=00Dbl000004RqZi'),
+                        TextInput::make('crm_config.oid')->label('oid (id dell\'organizzazione)')->required()->maxLength(18)->default('00Dbl000004RqZi'),
+                        TextInput::make('crm_config.lead_source')->label('Lead Source')->maxLength(100)
+                            ->helperText('Un valore della lista di Salesforce; vuoto = non si invia.'),
+                        TextInput::make('crm_config.record_type_id')->label('Lead Record Type (id)')->maxLength(18)->default('012SW000000lbQj'),
+                        Toggle::make('crm_config.marketing_with_privacy')->label('Il consenso marketing è nell\'informativa firmata')->default(false)->columnSpanFull()
+                            ->helperText('Acceso solo se il DPO del committente conferma che l\'informativa firmata comprende il consenso marketing: con l\'informativa ricevuta si invia «1» anche per il marketing.'),
+                        Textarea::make('crm_config.field_map')->label('Id dei campi (JSON)')->rows(4)->columnSpanFull()
+                            ->helperText('Per correggere un id, ad es. {"rata":"00NSW000002x40x"}. Le chiavi sono in SalesforceLeadFields::FIELD_NAMES.'),
+                    ])->columns(2)->columnSpanFull()
+                        ->visible(fn (Get $get) => $get('crm_driver') === 'salesforce'),
                 ]),
             Section::make('Contratto')->collapsed()
                 ->columnSpanFull()

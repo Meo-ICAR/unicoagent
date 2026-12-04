@@ -16,6 +16,7 @@ class CrmRegistry
         'mediafacile' => ['class' => MediafacileLeadGateway::class, 'label' => 'Mediafacile'],
         'generic' => ['class' => GenericRestGateway::class, 'label' => 'CRM generico (REST)'],
         'unicofinance' => ['class' => UnicofinanceGateway::class, 'label' => 'unicofinance'],
+        'salesforce' => ['class' => SalesforceLeadGateway::class, 'label' => 'Salesforce (Lead)'],
     ];
 
     /** @param  class-string<CrmGateway>  $class */
